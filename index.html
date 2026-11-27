@@ -279,7 +279,7 @@
 
     async function carregarOfertasSemanais() {
       try {
-        const resp = await fetch('./ofertas.json?t=' + Date.now());
+        const resp = await fetch('./ofertas.json?t=' + Date.now(), { cache: 'no-store' });
         if (!resp.ok) throw new Error('Falha ao ler ofertas.json');
         const dados = await resp.json();
         if (Array.isArray(dados.estabelecimentos) && dados.estabelecimentos.length > 0) {
@@ -501,8 +501,7 @@
         const total = tr.children[5]?.textContent?.trim();
         if (nome) linhas.push(`• ${nome} (${qtd}x) — ${total}`);
       });
-      navigator.clipboard?.writeText(linhas.join('
-'));
+      navigator.clipboard?.writeText(linhas.join('\n'));
       alert('Lista copiada para a área de transferência!');
     }
 
@@ -584,7 +583,10 @@
     }
 
     function renderGrafico(alim, hig, ben, salario) {
-      const ctx = document.getElementById('grafico-orcamento').getContext('2d');
+      if (typeof Chart === 'undefined') return;
+      const canvas = document.getElementById('grafico-orcamento');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
       if (chartInstance) chartInstance.destroy();
       chartInstance = new Chart(ctx, {
         type: 'bar',
