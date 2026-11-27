@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cesta Inteligente — Economia Familiar & Radar Regional</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+  <header class="bg-gradient-to-r from-teal-800 via-teal-700 to-emerald-700 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-full text-xs font-semibold mb-1">
+          <span>Custo Zero • POF/IBGE • PWA</span>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Cesta Inteligente</h1>
+        <p class="text-teal-100 text-sm">Economia Doméstica, Planejamento de Consumo e Radar de Preços em São Sebastião da Grama - SP</p>
+      </div>
+      <div class="bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-xs md:text-sm">
+        <div class="font-semibold text-emerald-200">Base de Referência Atual</div>
+        <div>CEP: <strong id="header-cep">13712-114</strong> • <strong id="header-cidade">São Sebastião da Grama - SP</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 flex gap-2 overflow-x-auto py-2.5">
+      <button onclick="switchTab('perfil')" id="tab-btn-perfil" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-teal-700 text-white whitespace-nowrap">1. Perfil & Renda</button>
+      <button onclick="switchTab('lista')" id="tab-btn-lista" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">2. Lista Mensal</button>
+      <button onclick="switchTab('radar')" id="tab-btn-radar" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">3. Radar Regional & Deslocamento</button>
+      <button onclick="switchTab('arquitetura')" id="tab-btn-arquitetura" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">4. Arquitetura Zero-Custo</button>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <!-- ABA 1: PERFIL -->
+    <section id="tab-perfil" class="tab-content space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-lg font-bold text-slate-900">Dados da Família, Renda e Benefícios</h2>
+            <span id="badge-classe" class="px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800">Classe B</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Salário Bruto Total (R$)</label>
+              <input id="salario-bruto" type="number" step="100" value="8500" onchange="recalcularTudo()" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Vale Alimentação (R$)</label>
+              <input id="vale-alimentacao" type="number" step="50" value="900" onchange="recalcularTudo()" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Vale Refeição (R$)</label>
+              <input id="vale-refeicao" type="number" step="50" value="600" onchange="recalcularTudo()" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">CEP / Cidade Base</label>
+              <input id="input-cep" type="text" value="13712-114" onchange="atualizarLocalBase()" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm font-semibold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Cidade e Estado</label>
+              <input id="input-cidade" type="text" value="São Sebastião da Grama - SP" onchange="atualizarLocalBase()" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Perfil Socioeconômico (Automático ou Manual)</label>
+              <select id="modo-classe" onchange="recalcularTudo()" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm font-semibold bg-white">
+                <option value="auto" selected>Classificação Automática (Faixa de Renda)</option>
+                <option value="A">Classe A (Alto padrão)</option>
+                <option value="B">Classe B (Médio-alto / Médio)</option>
+                <option value="C">Classe C (Médio-baixo / Trabalhador)</option>
+                <option value="D">Classe D</option>
+                <option value="E">Classe E</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Membros da Família (por Faixa Etária)</h3>
+              <button onclick="adicionarMembro()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">+ Adicionar Membro</button>
+            </div>
+            <div id="lista-membros" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100">
+            <h3 class="text-sm font-bold text-slate-800 mb-2">Hábitos e Restrições de Consumo</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer">
+                <input id="habito-proteico" type="checkbox" checked onchange="recalcularTudo()" class="rounded text-teal-700" />
+                <span>Foco Proteico / Fitness (+carnes, ovos, laticínios)</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer">
+                <input id="habito-marmitas" type="checkbox" checked onchange="recalcularTudo()" class="rounded text-teal-700" />
+                <span>Marmitas em casa (reduz gasto fora, eleva preparo)</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer">
+                <input id="habito-lactose" type="checkbox" onchange="recalcularTudo()" class="rounded text-teal-700" />
+                <span>Intolerância à Lactose (itens zero lactose)</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer">
+                <input id="habito-gluten" type="checkbox" onchange="recalcularTudo()" class="rounded text-teal-700" />
+                <span>Restrição ao Glúten (substitutos e grãos)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Diagnóstico Mensal (POF/IBGE)</h2>
+            <div class="bg-teal-50 border border-teal-200 rounded-xl p-4">
+              <div class="text-xs font-semibold text-teal-800 uppercase">Sugestão Total de Consumo Mensal</div>
+              <div id="kpi-consumo-total" class="text-3xl font-extrabold text-teal-900 mt-1">R$ 0,00</div>
+              <div id="kpi-detalhe-beneficios" class="text-xs text-teal-700 mt-1">Alimentação + Higiene + Limpeza</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-sm">
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500">Cobertura VA + VR</div>
+                <div id="kpi-beneficios-total" class="text-base font-bold text-slate-900 mt-0.5">R$ 0,00</div>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500">Saída do Salário</div>
+                <div id="kpi-saida-salario" class="text-base font-bold text-slate-900 mt-0.5">R$ 0,00</div>
+              </div>
+            </div>
+
+            <p id="texto-diagnostico" class="text-xs leading-relaxed text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-200"></p>
+          </div>
+
+          <div class="h-52">
+            <canvas id="grafico-orcamento"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: LISTA MENSAL -->
+    <section id="tab-lista" class="tab-content hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Lista de Compras Mensal Sugerida</h2>
+            <p class="text-xs text-slate-500">Ajuste quantidades com os botões + / - ou marque os itens já comprados.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="recalcularTudo()" class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold">Resetar Quantidades</button>
+            <button onclick="copiarListaWhatsApp()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Copiar para WhatsApp</button>
+          </div>
+        </div>
+        <div id="container-lista-compras" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: RADAR REGIONAL & DESLOCAMENTO -->
+    <section id="tab-radar" class="tab-content hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Calculadora de Deslocamento & Radar Regional (Raio de <span id="label-raio">40</span> km)</h2>
+            <p class="text-xs text-slate-500">Partindo de <strong>São Sebastião da Grama - SP (CEP 13712-114)</strong>: Custo Ida e Volta = (Distância × 2) × Consumo por km × Preço Unitário</p>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 mr-2">Raio (km):</label>
+            <input id="raio-km" type="number" min="5" max="100" value="40" onchange="recalcularTudo()" class="w-20 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold text-center" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Preset de Veículo</label>
+            <select id="preset-veiculo" onchange="aplicarPresetVeiculo()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">
+              <option value="eletrico" selected>Carro Elétrico (kWh/km)</option>
+              <option value="gasolina">Flex / Gasolina (km/L)</option>
+              <option value="etanol">Flex / Etanol (km/L)</option>
+            </select>
+          </div>
+          <div>
+            <label id="label-consumo" class="block text-xs font-semibold text-slate-600 mb-1">Consumo (kWh / km)</label>
+            <input id="consumo-veiculo" type="number" step="0.01" value="0.13" onchange="recalcularTudo()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold" />
+          </div>
+          <div>
+            <label id="label-preco-comb" class="block text-xs font-semibold text-slate-600 mb-1">Preço Energia (R$ / kWh)</label>
+            <input id="preco-combustivel" type="number" step="0.01" value="0.85" onchange="recalcularTudo()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Frequência Mensal de Viagens</label>
+            <input id="viagens-mes" type="number" min="1" max="12" value="2" onchange="recalcularTudo()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold" />
+          </div>
+        </div>
+
+        <div id="grid-estabelecimentos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
+          <h3 class="text-sm font-bold text-emerald-950">Estratégia Híbrida Recomendada (Mercado Livre Supermercados FULL + Comércio Local)</h3>
+          <p id="texto-estrategia-hibrida" class="text-xs md:text-sm text-emerald-900 leading-relaxed"></p>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4 space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Consulta Direta Gratuita (Sem API Paga)</h3>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="termo-busca" type="text" value="arroz 5kg" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Digite um produto (ex.: arroz 5kg, fralda, sabão líquido)" />
+            <button onclick="abrirBuscaML()" class="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm">Mercado Livre Supermercado</button>
+            <button onclick="abrirBuscaGoogle()" class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm">Buscar Ofertas na Região</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: ARQUITETURA ZERO-CUSTO -->
+    <section id="tab-arquitetura" class="tab-content hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <h2 class="text-lg font-bold text-slate-900">Arquitetura Técnica Zero-Custo (GitHub Pages + PWA)</h2>
+        <ul class="list-disc pl-5 space-y-2 text-sm text-slate-700">
+          <li><strong>Hospedagem Gratuita:</strong> Repositório público no GitHub (<span class="font-mono text-xs">https://github.com/BrLGarcia/</span>) com <strong>GitHub Pages</strong> ativado na branch <span class="font-mono text-xs">main</span>.</li>
+          <li><strong>Aplicativo Web Instalável (PWA):</strong> Inclui <span class="font-mono text-xs">manifest.json</span> e <span class="font-mono text-xs">sw.js</span> para instalar no celular ou computador com ícone próprio.</li>
+          <li><strong>Zero Dependências Pagas:</strong> Cálculos nutricionais, simulador de deslocamento e links de busca rodam inteiramente no navegador do cliente.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let membros = [
+      { id: 1, nome: 'Adulto 1', faixa: 'adulto' },
+      { id: 2, nome: 'Adulto 2', faixa: 'adulto' },
+      { id: 3, nome: 'Criança 1', faixa: 'crianca' },
+      { id: 4, nome: 'Criança 2', faixa: 'crianca' }
+    ];
+
+    const pesosFaixa = {
+      bebe: { label: 'Bebê (0-2 anos)', pesoAlim: 0.45, pesoHig: 1.5, fralda: true },
+      crianca: { label: 'Criança (3-11 anos)', pesoAlim: 0.65, pesoHig: 0.9, fralda: false },
+      adolescente: { label: 'Adolescente (12-17 anos)', pesoAlim: 1.15, pesoHig: 1.0, fralda: false },
+      adulto: { label: 'Adulto (18-59 anos)', pesoAlim: 1.0, pesoHig: 1.0, fralda: false },
+      idoso: { label: 'Idoso (60+ anos)', pesoAlim: 0.85, pesoHig: 1.1, fralda: false }
+    };
+
+    const catalogoBase = [
+      { id: 'arroz', nome: 'Arroz Branco Tipo 1 (5kg)', cat: 'Alimentação', qtdBase: 1, precoBase: 26.90 },
+      { id: 'feijao', nome: 'Feijão Carioca (1kg)', cat: 'Alimentação', qtdBase: 3, precoBase: 8.40 },
+      { id: 'carnes', nome: 'Carnes / Frango / Peixes (kg)', cat: 'Alimentação', qtdBase: 6, precoBase: 29.00 },
+      { id: 'ovos', nome: 'Ovos (bandeja 30 un)', cat: 'Alimentação', qtdBase: 1, precoBase: 21.50 },
+      { id: 'hortifruti', nome: 'Hortifruti Fresco (frutas e verduras)', cat: 'Alimentação', qtdBase: 1, precoBase: 140.00 },
+      { id: 'laticinios', nome: 'Leite / Queijos / Iogurte', cat: 'Alimentação', qtdBase: 1, precoBase: 85.00 },
+      { id: 'higiene', nome: 'Higiene Pessoal (sabonete, pasta, shampoo)', cat: 'Higiene & Limpeza', qtdBase: 1, precoBase: 95.00 },
+      { id: 'limpeza', nome: 'Limpeza Doméstica (lava-roupas, detergente, água sanitária)', cat: 'Higiene & Limpeza', qtdBase: 1, precoBase: 110.00 }
+    ];
+
+    let quantidadesCustom = {};
+    let marcadosCustom = {};
+    let chartInstance = null;
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-teal-700', 'text-white');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+      });
+      const active = document.getElementById('tab-btn-' + tabId);
+      active.classList.add('bg-teal-700', 'text-white');
+      active.classList.remove('text-slate-600', 'hover:bg-slate-100');
+    }
+
+    function atualizarLocalBase() {
+      const cep = document.getElementById('input-cep').value || '13712-114';
+      const cidade = document.getElementById('input-cidade').value || 'São Sebastião da Grama - SP';
+      document.getElementById('header-cep').textContent = cep;
+      document.getElementById('header-cidade').textContent = cidade;
+    }
+
+    function adicionarMembro() {
+      const novoId = Date.now();
+      membros.push({ id: novoId, nome: 'Membro ' + (membros.length + 1), faixa: 'adulto' });
+      recalcularTudo();
+    }
+
+    function removerMembro(id) {
+      if (membros.length <= 1) return;
+      membros = membros.filter(m => m.id !== id);
+      recalcularTudo();
+    }
+
+    function alterarFaixaMembro(id, novaFaixa) {
+      const m = membros.find(x => x.id === id);
+      if (m) m.faixa = novaFaixa;
+      recalcularTudo();
+    }
+
+    function renderMembros() {
+      const wrap = document.getElementById('lista-membros');
+      wrap.innerHTML = membros.map(m => `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+          <span class="text-xs font-bold text-slate-700">${m.nome}</span>
+          <div class="flex items-center gap-2">
+            <select onchange="alterarFaixaMembro(${m.id}, this.value)" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold">
+              ${Object.entries(pesosFaixa).map(([k, v]) => `<option value="${k}" ${m.faixa === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+            </select>
+            ${membros.length > 1 ? `<button onclick="removerMembro(${m.id})" class="text-xs font-bold text-rose-600 hover:underline">✕</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function aplicarPresetVeiculo() {
+      const tipo = document.getElementById('preset-veiculo').value;
+      const consumoEl = document.getElementById('consumo-veiculo');
+      const precoEl = document.getElementById('preco-combustivel');
+      if (tipo === 'eletrico') {
+        document.getElementById('label-consumo').textContent = 'Consumo (kWh / km)';
+        document.getElementById('label-preco-comb').textContent = 'Preço Energia (R$ / kWh)';
+        consumoEl.step = '0.01';
+        consumoEl.value = '0.13';
+        precoEl.value = '0.85';
+      } else if (tipo === 'gasolina') {
+        document.getElementById('label-consumo').textContent = 'Consumo (L / km)';
+        document.getElementById('label-preco-comb').textContent = 'Preço Gasolina (R$ / L)';
+        consumoEl.step = '0.005';
+        consumoEl.value = (1 / 11.5).toFixed(3);
+        precoEl.value = '5.99';
+      } else {
+        document.getElementById('label-consumo').textContent = 'Consumo (L / km)';
+        document.getElementById('label-preco-comb').textContent = 'Preço Etanol (R$ / L)';
+        consumoEl.step = '0.005';
+        consumoEl.value = (1 / 8.2).toFixed(3);
+        precoEl.value = '3.99';
+      }
+      recalcularTudo();
+    }
+
+    function calcularClasse(rendaBruta) {
+      if (rendaBruta >= 22000) return 'A';
+      if (rendaBruta >= 7000) return 'B';
+      if (rendaBruta >= 3200) return 'C';
+      if (rendaBruta >= 1800) return 'D';
+      return 'E';
+    }
+
+    function fmtBRL(v) {
+      return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function recalcularTudo() {
+      renderMembros();
+      const salario = parseFloat(document.getElementById('salario-bruto').value) || 0;
+      const va = parseFloat(document.getElementById('vale-alimentacao').value) || 0;
+      const vr = parseFloat(document.getElementById('vale-refeicao').value) || 0;
+      const modoClasse = document.getElementById('modo-classe').value;
+      const classe = modoClasse === 'auto' ? calcularClasse(salario + va + vr) : modoClasse;
+      document.getElementById('badge-classe').textContent = 'Classe ' + classe;
+
+      let somaPesoAlim = 0;
+      let somaPesoHig = 0;
+      let temBebe = false;
+      membros.forEach(m => {
+        const p = pesosFaixa[m.faixa] || pesosFaixa.adulto;
+        somaPesoAlim += p.pesoAlim;
+        somaPesoHig += p.pesoHig;
+        if (p.fralda) temBebe = true;
+      });
+
+      const multProteico = document.getElementById('habito-proteico').checked ? 1.18 : 1.0;
+      const multMarmitas = document.getElementById('habito-marmitas').checked ? 1.08 : 1.0;
+      const multLactose = document.getElementById('habito-lactose').checked ? 1.10 : 1.0;
+      const multGluten = document.getElementById('habito-gluten').checked ? 1.12 : 1.0;
+
+      const baseAlimentacao = somaPesoAlim * 460 * multProteico * multMarmitas * multLactose * multGluten;
+      const baseHigiene = somaPesoHig * 115 + (temBebe ? 160 : 0);
+      const totalSugerido = baseAlimentacao + baseHigiene;
+
+      const beneficiosTotal = va + vr;
+      const saidaSalario = Math.max(0, totalSugerido - beneficiosTotal);
+
+      document.getElementById('kpi-consumo-total').textContent = fmtBRL(totalSugerido);
+      document.getElementById('kpi-beneficios-total').textContent = fmtBRL(beneficiosTotal);
+      document.getElementById('kpi-saida-salario').textContent = fmtBRL(saidaSalario);
+      document.getElementById('kpi-detalhe-beneficios').textContent = `Alimentação: ${fmtBRL(baseAlimentacao)} • Higiene/Limpeza: ${fmtBRL(baseHigiene)}`;
+
+      const percRenda = salario > 0 ? ((saidaSalario / salario) * 100).toFixed(1) : '0.0';
+      document.getElementById('texto-diagnostico').textContent =
+        `Perfil Classe ${classe} com ${membros.length} integrante(s). Os benefícios (VA + VR = ${fmtBRL(beneficiosTotal)}) absorvem parte da demanda mensal; o restante estimado de ${fmtBRL(saidaSalario)} representa ${percRenda}% do salário bruto.`;
+
+      renderLista(somaPesoAlim, somaPesoHig, temBebe, multProteico * multLactose * multGluten);
+      renderRadar(totalSugerido, baseAlimentacao, baseHigiene);
+      renderGrafico(baseAlimentacao, baseHigiene, beneficiosTotal, saidaSalario);
+    }
+
+    function renderLista(pesoAlim, pesoHig, temBebe, fatorExtra) {
+      const itens = [...catalogoBase];
+      if (temBebe) {
+        itens.push({ id: 'fraldas', nome: 'Fraldas Descartáveis (pacote mensal)', cat: 'Higiene & Limpeza', qtdBase: 3, precoBase: 54.00 });
+      }
+      const container = document.getElementById('container-lista-compras');
+      let totalLista = 0;
+
+      const rows = itens.map(item => {
+        const fator = item.cat === 'Alimentação' ? (pesoAlim / 2.5) * (item.id === 'hortifruti' || item.id === 'laticinios' ? fatorExtra : 1) : (pesoHig / 2.0);
+        const qtdPadrao = Math.max(1, Math.round(item.qtdBase * fator));
+        const qtd = quantidadesCustom[item.id] !== undefined ? quantidadesCustom[item.id] : qtdPadrao;
+        const subtotal = qtd * item.precoBase;
+        totalLista += subtotal;
+        const checked = marcadosCustom[item.id] ? 'checked' : '';
+        return `
+          <tr class="border-b border-slate-100 text-sm">
+            <td class="py-2.5 pr-2"><input type="checkbox" ${checked} onchange="marcadosCustom['${item.id}']=this.checked" /></td>
+            <td class="py-2.5 font-medium text-slate-800">${item.nome}</td>
+            <td class="py-2.5 text-xs text-slate-500">${item.cat}</td>
+            <td class="py-2.5 text-center">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="ajustarQtd('${item.id}', -1, ${qtdPadrao})" class="w-6 h-6 rounded bg-slate-200 font-bold">-</button>
+                <span class="w-7 font-bold">${qtd}</span>
+                <button onclick="ajustarQtd('${item.id}', 1, ${qtdPadrao})" class="w-6 h-6 rounded bg-slate-200 font-bold">+</button>
+              </div>
+            </td>
+            <td class="py-2.5 text-right text-slate-600">${fmtBRL(item.precoBase)}</td>
+            <td class="py-2.5 text-right font-bold text-slate-900">${fmtBRL(subtotal)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <th class="pb-2">OK</th>
+              <th class="pb-2">Item</th>
+              <th class="pb-2">Categoria</th>
+              <th class="pb-2 text-center">Qtd</th>
+              <th class="pb-2 text-right">Ref. Unit.</th>
+              <th class="pb-2 text-right">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+          <tfoot>
+            <tr class="text-sm font-extrabold text-teal-900 bg-teal-50/70">
+              <td colspan="5" class="py-3 px-2 text-right">Estimativa da Lista Selecionada:</td>
+              <td class="py-3 px-2 text-right">${fmtBRL(totalLista)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+    }
+
+    function ajustarQtd(id, delta, padrao) {
+      const atual = quantidadesCustom[id] !== undefined ? quantidadesCustom[id] : padrao;
+      quantidadesCustom[id] = Math.max(0, atual + delta);
+      recalcularTudo();
+    }
+
+    function copiarListaWhatsApp() {
+      const linhas = ['*Lista Mensal — Cesta Inteligente*', ''];
+      document.querySelectorAll('#container-lista-compras tbody tr').forEach(tr => {
+        const nome = tr.children[1]?.textContent?.trim();
+        const qtd = tr.children[3]?.textContent?.trim();
+        const total = tr.children[5]?.textContent?.trim();
+        if (nome) linhas.push(`• ${nome} (${qtd}x) — ${total}`);
+      });
+      navigator.clipboard?.writeText(linhas.join('
+'));
+      alert('Lista copiada para a área de transferência!');
+    }
+
+    function renderRadar(totalCesta, baseAlim, baseHig) {
+      const raio = parseFloat(document.getElementById('raio-km').value) || 40;
+      document.getElementById('label-raio').textContent = raio;
+      const consumoPorKm = parseFloat(document.getElementById('consumo-veiculo').value) || 0;
+      const precoUnit = parseFloat(document.getElementById('preco-combustivel').value) || 0;
+      const viagensMes = parseFloat(document.getElementById('viagens-mes').value) || 1;
+
+      const polos = [
+        { nome: 'Comércio Local — São Sebastião da Grama - SP', tipo: 'Mercado Local / Hortifruti', dist: 2, fatorPreco: 1.02 },
+        { nome: 'Polo São José do Rio Pardo - SP', tipo: 'Atacarejo / Hipermercado Regional', dist: 22, fatorPreco: 0.94 },
+        { nome: 'Polo Vargem Grande do Sul / S. J. Boa Vista - SP', tipo: 'Atacarejo / Rede Regional', dist: 32, fatorPreco: 0.92 },
+        { nome: 'Polo Poços de Caldas - MG', tipo: 'Rede Interestadual / Atacado', dist: 39, fatorPreco: 0.93 }
+      ].filter(p => p.dist <= raio);
+
+      const grid = document.getElementById('grid-estabelecimentos');
+      const cardsFisicos = polos.map(p => {
+        const kmIdaVolta = p.dist * 2;
+        const custoUmaViagem = kmIdaVolta * consumoPorKm * precoUnit;
+        const custoDeslocMensal = custoUmaViagem * viagensMes;
+        const cestaAjustada = totalCesta * p.fatorPreco;
+        const totalLiquido = cestaAjustada + custoDeslocMensal;
+        return `
+          <div class="border border-slate-200 rounded-xl p-4 bg-white flex flex-col justify-between space-y-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">${p.tipo} • ${p.dist} km</span>
+              <h4 class="font-bold text-slate-900 text-sm mt-2">${p.nome}</h4>
+              <p class="text-xs text-slate-500 mt-1">Ida e volta: <strong>${kmIdaVolta} km</strong> (${viagensMes}x/mês)</p>
+            </div>
+            <div class="text-xs space-y-1 border-t border-slate-100 pt-2">
+              <div class="flex justify-between"><span>Cesta estimada:</span><strong>${fmtBRL(cestaAjustada)}</strong></div>
+              <div class="flex justify-between text-amber-800"><span>Deslocamento (${viagensMes}x):</span><strong>${fmtBRL(custoDeslocMensal)}</strong></div>
+              <div class="flex justify-between text-sm font-extrabold text-teal-900 border-t border-slate-100 pt-1">
+                <span>Total Líquido:</span><span>${fmtBRL(totalLiquido)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const itensSecosHigiene = baseHig + (baseAlim * 0.42);
+      const freteML = itensSecosHigiene >= 199 ? 0 : (itensSecosHigiene >= 79 ? 14.90 : 24.90);
+      const totalML = itensSecosHigiene * 0.93 + freteML;
+
+      const cardML = `
+        <div class="border-2 border-amber-400 rounded-xl p-4 bg-amber-50/40 flex flex-col justify-between space-y-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-amber-300 text-slate-900">E-commerce • Entrega FULL (CEP 13712-114)</span>
+            <h4 class="font-bold text-slate-900 text-sm mt-2">Mercado Livre Supermercados</h4>
+            <p class="text-xs text-slate-600 mt-1">Deslocamento: <strong>0 km (R$ 0,00)</strong> • Foco em não-perecíveis, higiene e limpeza.</p>
+          </div>
+          <div class="text-xs space-y-1 border-t border-amber-200 pt-2">
+            <div class="flex justify-between"><span>Secos, Higiene e Limpeza:</span><strong>${fmtBRL(itensSecosHigiene * 0.93)}</strong></div>
+            <div class="flex justify-between text-emerald-800"><span>Frete estim.:</span><strong>${freteML === 0 ? 'GRÁTIS' : fmtBRL(freteML)}</strong></div>
+            <div class="flex justify-between text-sm font-extrabold text-slate-950 border-t border-amber-200 pt-1">
+              <span>Subtotal ML FULL:</span><span>${fmtBRL(totalML)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      grid.innerHTML = cardsFisicos + cardML;
+
+      const pereciveisLocais = (baseAlim * 0.58) * 1.02;
+      const totalHibrido = totalML + pereciveisLocais;
+      const economiaVsBase = Math.max(0, totalCesta - totalHibrido);
+
+      document.getElementById('texto-estrategia-hibrida').innerHTML =
+        `Comprar secos, higiene e limpeza no <strong>Mercado Livre Supermercados (FULL)</strong> (${fmtBRL(totalML)}) + perecíveis frescos no comércio de <strong>São Sebastião da Grama - SP</strong> (${fmtBRL(pereciveisLocais)}) resulta em um total híbrido de <strong>${fmtBRL(totalHibrido)}</strong> (economia estimada de <strong>${fmtBRL(economiaVsBase)}/mês</strong> ou <strong>${fmtBRL(economiaVsBase * 12)}/ano</strong> sem desgaste de viagens longas).`;
+    }
+
+    function renderGrafico(alim, hig, ben, salario) {
+      const ctx = document.getElementById('grafico-orcamento').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Alimentação', 'Higiene/Limp.', 'VA + VR', 'Salário'],
+          datasets: [{
+            label: 'R$',
+            data: [Math.round(alim), Math.round(hig), Math.round(ben), Math.round(salario)],
+            backgroundColor: ['#0f766e', '#0284c7', '#16a34a', '#64748b'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    function abrirBuscaML() {
+      const termo = encodeURIComponent((document.getElementById('termo-busca').value || 'supermercado').trim().toLowerCase().replace(/\s+/g, '-'));
+      window.open(`https://lista.mercadolivre.com.br/supermercado/${termo}`, '_blank', 'noopener');
+    }
+
+    function abrirBuscaGoogle() {
+      const termo = document.getElementById('termo-busca').value || 'cesta basica';
+      const cidade = document.getElementById('input-cidade').value || 'São Sebastião da Grama - SP';
+      const q = encodeURIComponent(`${termo} supermercado ofertas ${cidade}`);
+      window.open(`https://www.google.com/search?q=${q}`, '_blank', 'noopener');
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    recalcularTudo();
+  </script>
+</body>
+</html>
