@@ -18,14 +18,14 @@
     <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div>
         <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-full text-xs font-semibold mb-1">
-          <span>Custo Zero • POF/IBGE • PWA</span>
+          <span>Custo Zero • POF/IBGE • Atualização Semanal Automática</span>
         </div>
         <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Cesta Inteligente</h1>
-        <p class="text-teal-100 text-sm">Economia Doméstica, Planejamento de Consumo e Radar de Preços em São Sebastião da Grama - SP</p>
+        <p class="text-teal-100 text-sm">Economia Doméstica, Planejamento de Consumo e Radar Regional (Raio 50 km)</p>
       </div>
-      <div class="bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-xs md:text-sm">
-        <div class="font-semibold text-emerald-200">Base de Referência Atual</div>
-        <div>CEP: <strong id="header-cep">13712-114</strong> • <strong id="header-cidade">São Sebastião da Grama - SP</strong></div>
+      <div class="bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-xs md:text-sm space-y-0.5">
+        <div class="font-semibold text-emerald-200">Base: <strong id="header-cidade">São Sebastião da Grama - SP</strong> (CEP <strong id="header-cep">13712-114</strong>)</div>
+        <div class="text-[11px] text-teal-100">Última varredura semanal: <strong id="status-atualizacao">Carregando ofertas.json...</strong></div>
       </div>
     </div>
   </header>
@@ -35,7 +35,7 @@
       <button onclick="switchTab('perfil')" id="tab-btn-perfil" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-teal-700 text-white whitespace-nowrap">1. Perfil & Renda</button>
       <button onclick="switchTab('lista')" id="tab-btn-lista" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">2. Lista Mensal</button>
       <button onclick="switchTab('radar')" id="tab-btn-radar" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">3. Radar Regional & Deslocamento</button>
-      <button onclick="switchTab('arquitetura')" id="tab-btn-arquitetura" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">4. Arquitetura Zero-Custo</button>
+      <button onclick="switchTab('arquitetura')" id="tab-btn-arquitetura" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">4. Automação Semanal & PWA</button>
     </div>
   </nav>
 
@@ -169,13 +169,21 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">Calculadora de Deslocamento & Radar Regional (Raio de <span id="label-raio">40</span> km)</h2>
+            <h2 class="text-lg font-bold text-slate-900">Calculadora de Deslocamento & Radar Regional (Raio de <span id="label-raio">50</span> km)</h2>
             <p class="text-xs text-slate-500">Partindo de <strong>São Sebastião da Grama - SP (CEP 13712-114)</strong>: Custo Ida e Volta = (Distância × 2) × Consumo por km × Preço Unitário</p>
           </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600 mr-2">Raio (km):</label>
-            <input id="raio-km" type="number" min="5" max="100" value="40" onchange="recalcularTudo()" class="w-20 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold text-center" />
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-slate-600">Raio (km):</label>
+            <input id="raio-km" type="number" min="5" max="100" value="50" onchange="recalcularTudo()" class="w-20 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold text-center" />
           </div>
+        </div>
+
+        <div id="banner-destaques-semanais" class="bg-teal-50 border border-teal-200 rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wide text-teal-900">Destaques da Varredura Semanal Automática (ofertas.json)</h3>
+            <span id="badge-freq-semanal" class="text-[11px] font-semibold bg-teal-700 text-white px-2.5 py-0.5 rounded-full">Toda segunda-feira</span>
+          </div>
+          <div id="lista-destaques-semanais" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs"></div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
@@ -219,14 +227,17 @@
       </div>
     </section>
 
-    <!-- ABA 4: ARQUITETURA ZERO-CUSTO -->
+    <!-- ABA 4: AUTOMAÇÃO SEMANAL & ARQUITETURA -->
     <section id="tab-arquitetura" class="tab-content hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-        <h2 class="text-lg font-bold text-slate-900">Arquitetura Técnica Zero-Custo (GitHub Pages + PWA)</h2>
+        <h2 class="text-lg font-bold text-slate-900">Mecanismo Automático Semanal (GitHub Actions + Python + JSON)</h2>
+        <p class="text-sm text-slate-700 leading-relaxed">
+          Para manter custo <strong>R$ 0,00</strong> sem depender de servidor pago, o repositório já inclui o workflow <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">.github/workflows/atualizar_semanal.yml</code> e o script <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">scripts/atualizar_ofertas.py</code>.
+        </p>
         <ul class="list-disc pl-5 space-y-2 text-sm text-slate-700">
-          <li><strong>Hospedagem Gratuita:</strong> Repositório público no GitHub (<span class="font-mono text-xs">https://github.com/BrLGarcia/</span>) com <strong>GitHub Pages</strong> ativado na branch <span class="font-mono text-xs">main</span>.</li>
-          <li><strong>Aplicativo Web Instalável (PWA):</strong> Inclui <span class="font-mono text-xs">manifest.json</span> e <span class="font-mono text-xs">sw.js</span> para instalar no celular ou computador com ícone próprio.</li>
-          <li><strong>Zero Dependências Pagas:</strong> Cálculos nutricionais, simulador de deslocamento e links de busca rodam inteiramente no navegador do cliente.</li>
+          <li><strong>Agendamento Automático:</strong> Toda <strong>segunda-feira às 07:00 (BRT)</strong>, o GitHub Actions executa o script Python, verifica os canais de ofertas e atualiza o arquivo <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">ofertas.json</code> na branch <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">main</code>.</li>
+          <li><strong>Execução Manual a Qualquer Hora:</strong> Na aba <strong>Actions</strong> do repositório no GitHub, você também pode clicar em <em>Run workflow</em> para forçar uma coleta imediata.</li>
+          <li><strong>Consumo Automático pelo App:</strong> Sempre que você abre o aplicativo (no celular ou computador), ele carrega automaticamente o <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">ofertas.json</code> mais recente.</li>
         </ul>
       </div>
     </section>
@@ -259,9 +270,31 @@
       { id: 'limpeza', nome: 'Limpeza Doméstica (lava-roupas, detergente, água sanitária)', cat: 'Higiene & Limpeza', qtdBase: 1, precoBase: 110.00 }
     ];
 
+    let estabelecimentosAtivos = [{"nome": "Ideal Supermercados - Loja 01", "cidade": "São Sebastião da Grama - SP", "tipo": "Supermercado Local • Encarte Online", "dist": 1.0, "fator": 1.0, "canal": "Site / Encarte de Ofertas (ofertas.soumaisideal.com.br)", "url": "https://ofertas.soumaisideal.com.br/"}, {"nome": "Sempre Mais Supermercados", "cidade": "São Sebastião da Grama - SP", "tipo": "Supermercado Local • Redes Sociais", "dist": 1.2, "fator": 1.01, "canal": "Instagram (@sempremais.grama)", "url": "https://www.instagram.com/sempremais.grama/"}, {"nome": "Ideal Supermercados - Loja 02", "cidade": "São Sebastião da Grama - SP", "tipo": "Supermercado Local • Site", "dist": 1.5, "fator": 1.0, "canal": "Site Oficial (soumaisideal.com.br)", "url": "http://soumaisideal.com.br/"}, {"nome": "Supermercado Marajó", "cidade": "São Sebastião da Grama - SP", "tipo": "Supermercado Local • Centro", "dist": 1.6, "fator": 1.01, "canal": "Loja Física / Bairro", "url": ""}, {"nome": "Supermercado Popular", "cidade": "São Sebastião da Grama - SP", "tipo": "Supermercado Local • Redes Sociais", "dist": 1.8, "fator": 0.99, "canal": "Facebook Oficial", "url": "https://www.facebook.com/Supermercado-Popular-676303459220251"}, {"nome": "TINTI Superatacado", "cidade": "São José do Rio Pardo - SP", "tipo": "Atacarejo Regional", "dist": 18.0, "fator": 0.93, "canal": "Atacarejo Regional (Av. Mª Aparecida Salgado Braghetta)", "url": ""}, {"nome": "Tinti Atacado DISTRIBUIDORA", "cidade": "São José do Rio Pardo - SP", "tipo": "Atacado / Redes Sociais", "dist": 19.0, "fator": 0.92, "canal": "Facebook Oficial (tintiatacado)", "url": "http://facebook.com/tintiatacado"}, {"nome": "Portal de Folhetos — São José do Rio Pardo", "cidade": "São José do Rio Pardo - SP", "tipo": "Agregador de Folhetos & Encartes", "dist": 18.0, "fator": 0.94, "canal": "Portafolhetos (Encartes e Promoções da Região)", "url": "https://www.portafolhetos.com.br/ofertas/sao-jose-do-rio-pardo/supermercados/"}, {"nome": "Peres Atacarejo", "cidade": "Vargem Grande do Sul - SP", "tipo": "Atacarejo Regional", "dist": 24.0, "fator": 0.92, "canal": "Atacarejo Regional • Encartes / Ofertas", "url": "https://www.catalogosofertas.com.br/cidades/vargem-grande-do-sul"}, {"nome": "Economart Atacadista - Poços de Caldas", "cidade": "Poços de Caldas - MG", "tipo": "Atacadista • Site / Folheto", "dist": 26.0, "fator": 0.92, "canal": "Site Oficial / Ofertas (economart.com.br)", "url": "https://economart.com.br/"}, {"nome": "Folhetos e Ofertas — Poços de Caldas (Mart Minas & Redes)", "cidade": "Poços de Caldas - MG", "tipo": "Folhetos Digitais / Ofertas da Semana", "dist": 27.0, "fator": 0.92, "canal": "Mart Minas / Portafolhetos / Tiendeo", "url": "https://www.martminas.com.br/ofertas-semana/"}];
+    let destaquesSemanais = [{"item": "Arroz Branco Tipo 1 (5kg)", "melhor_canal": "TINTI Superatacado / Atacarejos Regionais", "preco_ref": 24.9, "fonte": "Monitoramento Semanal Automático"}, {"item": "Feijão Carioca (1kg)", "melhor_canal": "Ideal Supermercados / Encarte Online", "preco_ref": 7.89, "fonte": "Monitoramento Semanal Automático"}, {"item": "Kit Higiene & Limpeza Mensal", "melhor_canal": "Mercado Livre Supermercados (FULL)", "preco_ref": 189.9, "fonte": "Monitoramento Semanal Automático"}];
+
     let quantidadesCustom = {};
     let marcadosCustom = {};
     let chartInstance = null;
+
+    async function carregarOfertasSemanais() {
+      try {
+        const resp = await fetch('./ofertas.json?t=' + Date.now());
+        if (!resp.ok) throw new Error('Falha ao ler ofertas.json');
+        const dados = await resp.json();
+        if (Array.isArray(dados.estabelecimentos) && dados.estabelecimentos.length > 0) {
+          estabelecimentosAtivos = dados.estabelecimentos;
+        }
+        if (Array.isArray(dados.destaques_semana)) {
+          destaquesSemanais = dados.destaques_semana;
+        }
+        const dt = dados.atualizado_em ? new Date(dados.atualizado_em).toLocaleString('pt-BR') : 'Ativo';
+        document.getElementById('status-atualizacao').textContent = dt;
+        recalcularTudo();
+      } catch (e) {
+        document.getElementById('status-atualizacao').textContent = 'Base local embarcada';
+      }
+    }
 
     function switchTab(tabId) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
@@ -474,32 +507,39 @@
     }
 
     function renderRadar(totalCesta, baseAlim, baseHig) {
-      const raio = parseFloat(document.getElementById('raio-km').value) || 40;
+      const raio = parseFloat(document.getElementById('raio-km').value) || 50;
       document.getElementById('label-raio').textContent = raio;
       const consumoPorKm = parseFloat(document.getElementById('consumo-veiculo').value) || 0;
       const precoUnit = parseFloat(document.getElementById('preco-combustivel').value) || 0;
       const viagensMes = parseFloat(document.getElementById('viagens-mes').value) || 1;
 
-      const polos = [
-        { nome: 'Comércio Local — São Sebastião da Grama - SP', tipo: 'Mercado Local / Hortifruti', dist: 2, fatorPreco: 1.02 },
-        { nome: 'Polo São José do Rio Pardo - SP', tipo: 'Atacarejo / Hipermercado Regional', dist: 22, fatorPreco: 0.94 },
-        { nome: 'Polo Vargem Grande do Sul / S. J. Boa Vista - SP', tipo: 'Atacarejo / Rede Regional', dist: 32, fatorPreco: 0.92 },
-        { nome: 'Polo Poços de Caldas - MG', tipo: 'Rede Interestadual / Atacado', dist: 39, fatorPreco: 0.93 }
-      ].filter(p => p.dist <= raio);
+      const wrapDestaques = document.getElementById('lista-destaques-semanais');
+      wrapDestaques.innerHTML = destaquesSemanais.map(d => `
+        <div class="bg-white border border-teal-200 rounded-lg p-2.5">
+          <div class="font-bold text-slate-900">${d.item}</div>
+          <div class="text-teal-800 font-semibold mt-0.5">${fmtBRL(d.preco_ref)} • ${d.melhor_canal}</div>
+        </div>
+      `).join('');
 
+      const polos = estabelecimentosAtivos.filter(p => p.dist <= raio);
       const grid = document.getElementById('grid-estabelecimentos');
+
       const cardsFisicos = polos.map(p => {
         const kmIdaVolta = p.dist * 2;
         const custoUmaViagem = kmIdaVolta * consumoPorKm * precoUnit;
         const custoDeslocMensal = custoUmaViagem * viagensMes;
-        const cestaAjustada = totalCesta * p.fatorPreco;
+        const cestaAjustada = totalCesta * p.fator;
         const totalLiquido = cestaAjustada + custoDeslocMensal;
+        const statusBadge = p.status_canal ? `<span class="text-[10px] text-emerald-700 font-semibold block mt-1">Status: ${p.status_canal}</span>` : '';
+        const linkHtml = p.url ? `<a href="${p.url}" target="_blank" rel="noopener" class="inline-block mt-2 text-[11px] font-semibold text-teal-700 hover:underline">${p.canal} ↗</a>` : `<span class="inline-block mt-2 text-[11px] text-slate-400">${p.canal}</span>`;
         return `
           <div class="border border-slate-200 rounded-xl p-4 bg-white flex flex-col justify-between space-y-3">
             <div>
-              <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">${p.tipo} • ${p.dist} km</span>
+              <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">${p.tipo} • ~${p.dist} km</span>
               <h4 class="font-bold text-slate-900 text-sm mt-2">${p.nome}</h4>
-              <p class="text-xs text-slate-500 mt-1">Ida e volta: <strong>${kmIdaVolta} km</strong> (${viagensMes}x/mês)</p>
+              <p class="text-xs text-slate-500">${p.cidade} • Ida e volta: <strong>${(kmIdaVolta).toFixed(1)} km</strong> (${viagensMes}x/mês)</p>
+              ${linkHtml}
+              ${statusBadge}
             </div>
             <div class="text-xs space-y-1 border-t border-slate-100 pt-2">
               <div class="flex justify-between"><span>Cesta estimada:</span><strong>${fmtBRL(cestaAjustada)}</strong></div>
@@ -584,6 +624,7 @@
     }
 
     recalcularTudo();
+    carregarOfertasSemanais();
   </script>
 </body>
 </html>
