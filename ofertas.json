@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-11-30T23:10:47Z",
+  "atualizado_em": "2026-12-07T23:39:18Z",
   "frequencia": "Semanal (Automático via GitHub Actions)",
   "cep_base": "13712-114",
   "cidade_base": "São Sebastião da Grama - SP",
@@ -14,7 +14,7 @@
       "canal": "Site / Encarte de Ofertas",
       "url": "https://ofertas.soumaisideal.com.br/",
       "status_canal": "Online (HTTP 200)",
-      "verificado_em": "2026-11-30T23:10:47Z"
+      "verificado_em": "2026-12-07T23:39:18Z"
     },
     {
       "nome": "Sempre Mais Supermercados",
@@ -25,7 +25,7 @@
       "canal": "Instagram (@sempremais.grama)",
       "url": "https://www.instagram.com/sempremais.grama/",
       "status_canal": "Online (HTTP 200)",
-      "verificado_em": "2026-11-30T23:10:47Z"
+      "verificado_em": "2026-12-07T23:39:18Z"
     },
     {
       "nome": "Ideal Supermercados - Loja 02",
@@ -36,7 +36,7 @@
       "canal": "Site Oficial",
       "url": "http://soumaisideal.com.br/",
       "status_canal": "Online (HTTP 200)",
-      "verificado_em": "2026-11-30T23:10:47Z"
+      "verificado_em": "2026-12-07T23:39:18Z"
     },
     {
       "nome": "Supermercado Marajó",
@@ -47,7 +47,7 @@
       "canal": "Loja Física / Bairro",
       "url": "",
       "status_canal": "Loja Física",
-      "verificado_em": "2026-11-30T23:10:47Z"
+      "verificado_em": "2026-12-07T23:39:18Z"
     },
     {
       "nome": "Supermercado Popular",
@@ -58,7 +58,7 @@
       "canal": "Facebook Oficial",
       "url": "https://www.facebook.com/Supermercado-Popular-676303459220251",
       "status_canal": "Online (HTTP 200)",
-      "verificado_em": "2026-11-30T23:10:47Z"
+      "verificado_em": "2026-12-07T23:39:18Z"
     },
     {
       "nome": "TINTI Superatacado",
@@ -69,7 +69,7 @@
       "canal": "Atacarejo Regional",
       "url": "",
       "status_canal": "Loja Física",
-      "verificado_em": "2026-11-30T23:10:47Z"
+      "verificado_em": "2026-12-07T23:39:18Z"
     },
     {
       "nome": "Tinti Atacado DISTRIBUIDORA",
@@ -80,7 +80,7 @@
       "canal": "Facebook Oficial (tintiatacado)",
       "url": "http://facebook.com/tintiatacado",
       "status_canal": "Online (HTTP 200)",
-      "verificado_em": "2026-11-30T23:10:47Z"
+      "verificado_em": "2026-12-07T23:39:18Z"
     },
     {
       "nome": "Portal de Folhetos — São José do Rio Pardo",
@@ -91,7 +91,7 @@
       "canal": "Portafolhetos (Encartes e Promoções)",
       "url": "https://www.portafolhetos.com.br/ofertas/sao-jose-do-rio-pardo/supermercados/",
       "status_canal": "Online (HTTP 200)",
-      "verificado_em": "2026-11-30T23:10:47Z"
+      "verificado_em": "2026-12-07T23:39:18Z"
     },
     {
       "nome": "Peres Atacarejo",
@@ -101,8 +101,8 @@
       "fator": 0.92,
       "canal": "Encartes / Ofertas Regionais",
       "url": "https://www.catalogosofertas.com.br/cidades/vargem-grande-do-sul",
-      "status_canal": "Online (HTTP 202)",
-      "verificado_em": "2026-11-30T23:10:47Z"
+      "status_canal": "Online (HTTP 200)",
+      "verificado_em": "2026-12-07T23:39:18Z"
     },
     {
       "nome": "Economart Atacadista - Poços de Caldas",
@@ -113,7 +113,7 @@
       "canal": "Site Oficial / Ofertas",
       "url": "https://economart.com.br/",
       "status_canal": "Online (HTTP 200)",
-      "verificado_em": "2026-11-30T23:10:47Z"
+      "verificado_em": "2026-12-07T23:39:18Z"
     },
     {
       "nome": "Folhetos e Ofertas — Poços de Caldas",
@@ -124,7 +124,7 @@
       "canal": "Mart Minas / Ofertas da Semana",
       "url": "https://www.martminas.com.br/ofertas-semana/",
       "status_canal": "Online (HTTP 200)",
-      "verificado_em": "2026-11-30T23:10:47Z"
+      "verificado_em": "2026-12-07T23:39:18Z"
     }
   ],
   "destaques_semana": [
